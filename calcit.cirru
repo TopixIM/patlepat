@@ -130,7 +130,7 @@
                 hud! |error error
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Wire (-> Unit) (:generics Wire) (:features :js-ffi :state)
+          :schema $ quote $ Fn Wire (-> Unit) (:generics Wire) (:features :js-ffi :state) (:open :decode)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-present? client-errors) (hud! |error client-errors)
@@ -1105,6 +1105,7 @@
           :schema $ quote $ Fn Input
             -> $ Map Tag Dynamic
             :generics Input
+            :open :decode
         'database $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def database
             Db :sessions ({}) :users ({}) :messages ({}) :templates ({}) :game $ Game :template-id None
@@ -1222,7 +1223,7 @@
                 _ $ raise "|Unsupported operation"
               raise "|Expected operation enum"
           :examples $ []
-          :schema $ quote $ Fn Input (-> Op) (:generics Input)
+          :schema $ quote $ Fn Input (-> Op) (:generics Input) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |nominal-operation-wire-roundtrip)
             :code $ quote $ do
               assert=
@@ -1266,6 +1267,7 @@
           :schema $ quote $ Fn Input
             -> $ Option RouteView
             :generics Input
+            :open :decode
         'decode-optional-string $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-optional-string (raw)
             if (nil? raw) None $ if (enum? raw)
@@ -1279,6 +1281,7 @@
           :schema $ quote $ Fn Input
             -> $ Option String
             :generics Input
+            :open :decode
         'decode-route-view $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-route-view (raw)
             if (enum? raw)
@@ -1295,7 +1298,7 @@
                 _ $ raise "|Invalid route view variant"
               raise "|Expected route view enum"
           :examples $ []
-          :schema $ quote $ Fn Input (-> RouteView) (:generics Input)
+          :schema $ quote $ Fn Input (-> RouteView) (:generics Input) (:open :decode)
         'decode-router $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-router (raw)
             decode-map-as
@@ -1492,6 +1495,7 @@
           :schema $ quote $ Fn Input
             -> $ Option UserView
             :generics Input
+            :open :decode
         'normalize-session $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn normalize-session (raw)
             let
