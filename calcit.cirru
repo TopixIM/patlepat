@@ -317,7 +317,7 @@
                         send-message d!
                         .prevent-default! $ browser/event-host $ :event e
                       , &unit
-                  =< 8 nil
+                  space-x 8
                   a $ {} (:style ui/link) (:inner-text "|发送")
                     :on-click $ fn (e d!)
                       hint-fn $ Fn respo.schema/RespoEvent
@@ -344,7 +344,7 @@
                       :background-color $ hsl 0 0 94
                       :border-radius |12px
                       :opacity $ if merged? 0 1
-                  =< 8 nil
+                  space-x 8
                   div
                     {} $ :style ui/expand
                     if (:blotted? message)
@@ -353,7 +353,7 @@
                           :color $ hsl 0 0 80
                           :text-decoration :line-through
                       <> $ :text message
-                    =< 8 nil
+                    space-x 8
                     <>
                       format-message-time $ :time message
                       {}
@@ -369,7 +369,7 @@
                   {} $ :style $ merge ui/row
                     {} (:align-items :flex-start) (:margin "|4px 0")
                   <> "|生成了" $ {} $ :color (hsl 0 0 80)
-                  =< 8 nil
+                  space-x 8
                   div
                     {} $ :style ui/expand
                     div
@@ -408,7 +408,7 @@
           :require (app.schema :as schema)
             respo-ui.core :refer $ hsl
             respo-ui.core :as ui
-            respo.comp.space :refer $ =<
+            respo.comp.space :refer $ space-x
             respo.core :refer $ defcomp <> keyed-> keyed-component span div textarea button a
             app.comp :refer $ comp-placeholder event-value
             |dayjs :default dayjs
@@ -539,7 +539,7 @@
                           Fn schema/Op $ -> Unit
                           -> Unit
                         on-draft $ schema/DraftOp :login $ assoc state :username (event-value e)
-                  =< nil 8
+                  space-y 8
                   div ({})
                     input $ {} (:placeholder |Password)
                       :value $ :password state
@@ -549,13 +549,13 @@
                           Fn schema/Op $ -> Unit
                           -> Unit
                         on-draft $ schema/DraftOp :login $ assoc state :password (event-value e)
-                =< nil 8
+                space-y 8
                 div
                   {} $ :style $ {} (:text-align :right)
                   span $ {} (:inner-text "|Sign up")
                     :style $ merge ui/link
                     :on-click $ on-submit (:username state) (:password state) true
-                  =< 8 nil
+                  space-x 8
                   span $ {} (:inner-text "|Log in")
                     :style $ merge ui/link
                     :on-click $ on-submit (:username state) (:password state) false
@@ -584,7 +584,7 @@
         :code $ quote $ ns app.comp.login
           :require
             respo.core :refer $ defcomp <> div input button span
-            respo.comp.space :refer $ =<
+            respo.comp.space :refer $ space-x space-y
             respo-ui.core :as ui
             app.schema :as schema
             app.config :as config
@@ -611,7 +611,7 @@
                   :on-click $ fn (e d!)
                     d! $ schema/Op :router/change $ assoc schema/router :name :profile
                 <> $ if logged-in? |Me |Guest
-                =< 8 nil
+                space-x 8
                 <> $ str count-members
           :examples $ []
           :schema $ quote $ Fn Bool Number (-> respo.schema/Component)
@@ -620,7 +620,7 @@
           :require
             respo-ui.core :refer $ hsl
             respo-ui.core :as ui
-            respo.comp.space :refer $ =<
+            respo.comp.space :refer $ space-x
             respo.core :refer $ defcomp <> span div
             app.config :as config
             app.schema :as schema
@@ -634,11 +634,11 @@
               div
                 {} $ :style $ {} (:font-family ui/font-fancy) (:font-size 32) (:font-weight 100)
                 <> $ str "|Hello! " $ :name user
-              =< nil 16
+              space-y 16
               div
                 {} $ :style ui/row
                 <> |Members:
-                =< 8 nil
+                space-x 8
                 list->
                   {} $ :style ui/row
                   map-list-kv members $ fn (id member)
@@ -648,7 +648,7 @@
                         :border-radius |16px
                         :margin "|0 4px"
                       <> $ .unwrap-or member |GUEST
-              =< nil 48
+              space-y 48
               div ({})
                 button
                   {}
@@ -658,7 +658,7 @@
                         .-origin $ browser/location-host
                         , |?time= $ host/now-ms
                   <> |Refresh
-                =< 8 nil
+                space-x 8
                 button
                   {}
                     :style $ merge ui/button $ {} (:color :red) (:border-color :red)
@@ -666,7 +666,7 @@
                       dispatch! $ schema/Op :user/log-out
                       browser/storage-remove! $ :storage-key config/site
                   <> "|Log out"
-              =< nil 48
+              space-y 48
               a $ {} (:href |https://github.com/TopixIM/patlepat) (:inner-text "|GitHub Address") (:target |_blank)
           :examples $ []
           :schema $ quote $ Fn schema/UserView
@@ -680,7 +680,7 @@
             app.schema :as schema
             respo-ui.core :as ui
             respo.core :refer $ defcomp list-> <> span div button a
-            respo.comp.space :refer $ =<
+            respo.comp.space :refer $ space-x space-y
             app.config :as config
             js-ffi.browser :as browser
             js-ffi.shared :as host
@@ -754,7 +754,7 @@
                           a $ {} (:style ui/link) (:inner-text "|使用该模板")
                             :on-click $ fn (e d!)
                               d! $ schema/Op :template/choose $ :id template
-                          =< 8 nil
+                          space-x 8
                           a $ {} (:style ui/link) (:inner-text "|删除")
                             :on-click $ fn (e d!)
                               hint-fn $ Fn respo.schema/RespoEvent
@@ -774,7 +774,7 @@
           :require (app.schema :as schema)
             respo-ui.core :refer $ hsl
             respo-ui.core :as ui
-            respo.comp.space :refer $ =<
+            respo.comp.space :refer $ space-x
             respo.core :refer $ defcomp list-> >> <> span div a
             app.config :as config
             respo-alerts.core :refer $ use-prompt use-confirm
@@ -794,7 +794,7 @@
                     :color $ hsl 0 0 80
                     :line-height |28px
                     :vertical-align :middle
-                  =< 8 nil
+                  space-x 8
                   comp-icon :x
                     {}
                       :color $ hsl 0 80 60
@@ -827,7 +827,7 @@
                 div ({})
                   <> (:text slot)
                     {} $ :color $ hsl 280 80 70
-                  =< 8 nil
+                  space-x 8
                   a $ {} (:style ui/link) (:inner-text "|增加卡片")
                     :on-click $ fn (e d!)
                       hint-fn $ Fn respo.schema/RespoEvent
@@ -883,7 +883,7 @@
                           div
                             {} $ :style ui/row-middle
                             comp-template-preview template
-                            =< 16 nil
+                            space-x 16
                             if has-next?
                               button $ {}
                                 :style $ merge ui/button $ {} (:color :white)
@@ -892,7 +892,7 @@
                                 :on-click $ fn (e d!)
                                   d! $ schema/Op :message/show-result
                               <> "|卡片种类不足" $ {} $ :color (hsl 10 80 76)
-                          =< nil 20
+                          space-y 20
                           list->
                             {} $ :style ui/row
                             map slots $ fn (slot)
@@ -914,7 +914,7 @@
           :require (app.schema :as schema)
             respo-ui.core :refer $ hsl
             respo-ui.core :as ui
-            respo.comp.space :refer $ =<
+            respo.comp.space :refer $ space-x space-y
             respo.core :refer $ defcomp >> list-> <> span div a button
             app.config :as config
             app.comp.templates :refer $ comp-templates comp-template-preview
