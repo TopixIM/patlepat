@@ -905,7 +905,7 @@
         'mask-card-text $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn mask-card-text (text)
             decode-map-as
-              .!replace text (new js/RegExp |. |g) |*
+              .!replace text (calcit.js/new js/RegExp |. |g) |*
               , 'String
           :examples $ []
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
