@@ -10,7 +10,7 @@
     :server $ {} (:description |) (:init-fn 'app.server/main!) (:mode :native) (:reload-fn 'app.server/reload!) (:target :native)
       :feature-policy $ {}
       :modules $ [] |recollect/ |cumulo-util.calcit/ |cumulo-reel.calcit/ |calcit-wss/ |calcit.std/ |calcit-regex/
-      :type-slots $ {}
+      :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.client $ %{} 'FileEntry
       :defs $ {}
@@ -33,10 +33,10 @@
           :examples $ []
           :schema $ quote $ Ref (Option TwigVal)
         'connect! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn connect! () (reset! *wire-store None) (reset! *store None)
+          :code $ quote $ defn connect! () (reset! *wire-store None) (reset! *store None) (render-app!)
             let
                 opened $ fn (event) (simulate-login!) &unit
-                closed $ fn (event) (reset! *wire-store None) (reset! *store None) (host/console-error! |Lost-connection) &unit
+                closed $ fn (event) (reset! *wire-store None) (reset! *store None) (render-app!) (host/console-error! |Lost-connection) &unit
               ws-edn.client/ws-connect-typed! (connection-url)
                 ws-edn.client/ClientConfig :retry-base-ms None :retry-max-ms None :retry-jitter None :heartbeat-timeout-ms None :class-mapper $ {}
                 ws-edn.client/ClientCallbacks :on-open (Some opened) :on-close (Some closed) :on-error None :on-data $ Some on-server-data
@@ -57,11 +57,14 @@
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             match op
-              (app.schema/DraftOp edit) (dispatch-draft! edit)
+              (app.schema/DraftOp edit)
+                do (dispatch-draft! edit) (render-app!)
               (app.schema/Op action)
                 match action
                   (:states cursor state)
-                    reset! *states $ update-state-map-path @*states cursor state
+                    do
+                      reset! *states $ update-state-map-path @*states cursor state
+                      render-app!
                   (:effect/connect) (connect!)
                   _ $ ws-send! $ schema/encode-op action
             , &unit
@@ -108,9 +111,6 @@
             println "|Running mode:" $ if config/dev? |dev |release
             render-app!
             connect!
-            add-watch! *store :changes $ fn (store previous) (render-app!)
-            add-watch! *states :changes $ fn (states previous) (render-app!)
-            add-watch! *drafts :changes $ fn (drafts previous) (render-app!)
             on-page-touch $ fn () $ match @*store
               (:none) (connect!)
               (:some store) &unit
@@ -146,6 +146,7 @@
                                     decoded $ schema/twig-val->store candidate
                                   reset! *wire-store $ Some candidate
                                   reset! *store $ Some decoded
+                                  render-app!
                               (:err error)
                                 raise $ twig-patch-error-message error
                           (:err msg) (raise msg)
@@ -157,23 +158,22 @@
                 hud-notify! |error error
             , &unit
           :examples $ []
-          :schema $ quote $ Fn EdnValue (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn EdnValue (-> Unit) (:features :io :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-present? client-errors)
               hud-notify! |error $ str client-errors
-              do (hud-clear!) (remove-watch! *store :changes) (remove-watch! *states :changes) (remove-watch! *drafts :changes) (clear-cache!) (render-app!)
-                add-watch! *store :changes $ fn (store previous) (render-app!)
-                add-watch! *states :changes $ fn (states previous) (render-app!)
-                add-watch! *drafts :changes $ fn (drafts previous) (render-app!)
-                println |Code-updated
+              do (hud-clear!) (clear-cache!) (render-app!) (println |Code-updated)
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! ()
             render-with! (mount-target)
-              fn () $ comp-container @*states @*drafts @*store dispatch-draft!
+              fn () $ comp-container @*states @*drafts @*store $ fn (edit)
+                hint-fn $ Fn schema/DraftOp (-> Unit) (:features :io :state)
+                dispatch-draft! edit
+                render-app!
               fn (raw)
                 hint-fn $ Fn schema/Op (-> Unit) (:features :io :state)
                 dispatch! $ schema/decode-op raw
@@ -367,9 +367,9 @@
                       send-message d!
           :examples $ []
           :schema $ quote $ Fn schema/ChatState (Map String schema/MessageView) (Map Tag respo.schema/CssValue)
-            Fn schema/DraftOp (-> Unit) (:features :state)
+            Fn schema/DraftOp (-> Unit) (:features :io :state)
             -> respo.schema/Component
-            :features :js-ffi :state
+            :features :io :js-ffi :state
         'comp-message $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-message (message merged?)
             let
@@ -520,7 +520,7 @@
                       , None
           :examples $ []
           :schema $ quote $ Fn States schema/Drafts (Option schema/Store)
-            Fn schema/DraftOp (-> Unit) (:features :state)
+            Fn schema/DraftOp (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :generics States
             :features :io :state
@@ -614,9 +614,9 @@
                     :on-click $ on-submit (:username state) (:password state) false
           :examples $ []
           :schema $ quote $ Fn schema/LoginState
-            Fn schema/DraftOp (-> Unit) (:features :state)
+            Fn schema/DraftOp (-> Unit) (:features :io :state)
             -> respo.schema/Component
-            :features :state
+            :features :io :state
         'on-submit $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-submit (username password signup?)
             fn (event dispatch!)
