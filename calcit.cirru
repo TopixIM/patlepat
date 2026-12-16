@@ -776,10 +776,12 @@
         'comp-templates $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-templates (states templates selected)
             let
-                template-editor $ use-prompt (>> states :editor)
+                template-editor $ use-prompt-with (>> states :editor)
                   {} $ :text "|编辑模板, 用 {什么} 来插入填空位置"
-                remove-plugin $ use-confirm (>> states :remove)
+                  fn (cursor state) (schema/Op :states cursor state)
+                remove-plugin $ use-confirm-with (>> states :remove)
                   {} $ :text "|确认真的要删除模板吗"
+                  fn (cursor state) (schema/Op :states cursor state)
               div
                 {} $ :style $ merge ui/expand ui/column
                 div
@@ -845,8 +847,8 @@
             respo.comp.space :refer $ space-x
             respo.core :refer $ defcomp list-> >> <> span div a
             app.config :as config
-            respo-alerts.core :refer $ use-prompt use-confirm
             app.comp :refer $ comp-placeholder
+            respo-alerts.core :refer $ use-prompt-with use-confirm-with
     'app.comp.workspace $ %{} 'FileEntry
       :defs $ {}
         'comp-card $ %{} 'CodeEntry (:doc |)
@@ -887,8 +889,9 @@
         'comp-slot $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-slot (states slot template-id user-id)
             let
-                create-plugin $ use-prompt (>> states :create)
+                create-plugin $ use-prompt-with (>> states :create)
                   {} (:text "|Add card") (:button-text "|Add it")
+                  fn (cursor state) (schema/Op :states cursor state)
               div
                 {} $ :style $ merge ui/expand ui/column
                   {}
@@ -992,9 +995,9 @@
             respo.core :refer $ defcomp >> list-> <> span div a button
             app.config :as config
             app.comp.templates :refer $ comp-templates comp-template-preview
-            respo-alerts.core :refer $ use-prompt
             app.comp :refer $ comp-tabs comp-placeholder
             feather.core :refer $ comp-icon
+            respo-alerts.core :refer $ use-prompt-with
     'app.config $ %{} 'FileEntry
       :defs $ {}
         'dev? $ %{} 'CodeEntry (:doc |)
@@ -1240,22 +1243,8 @@
           :schema $ quote $ Fn EdnValue (-> Db)
           :tests $ [] $ %{} 'TestEntry (:name |legacy-game-archive-and-nominal-roundtrip)
             :code $ quote $ let
-                raw $ {}
-                  :sessions $ {}
-                  :users $ {} $ |u
-                    {} (:id |u) (:name |Ada) (:password |synthetic-hash) (:nickname nil) (:avatar nil)
-                  :messages $ {} $ |m
-                    {} (:id |m) (:text "|已有结果。") (:type :quote) (:time 11)
-                  :templates $ {} $ |t
-                    {} (:id |t) (:text "|{谁}。")
-                      :pieces $ [] | "|。"
-                      :slots $ {} $ |t-0
-                        {} (:id |t-0) (:order 0) (:text "|{谁}")
-                          :cards $ {} $ |card
-                            {} (:id |card) (:text "|小猫 🌸") (:author-id |u) (:time 10)
-                  :game $ {} $ :template-id |t
-                raw-edn $ match
-                  edn:parse $ format-cirru-edn raw
+                raw-str "|{} (:sessions $ {}) (:users $ {} $ |u $ {} (:id |u) (:name |Ada) (:password |synthetic-hash) (:nickname nil) (:avatar nil)) (:messages $ {} $ |m $ {} (:id |m) (:text \"|已有结果。\") (:type :quote) (:time 11)) (:templates $ {} $ |t $ {} (:id |t) (:text \"|{谁}。\") (:pieces $ [] | \"|。\") (:slots $ {} $ |t-0 $ {} (:id |t-0) (:order 0) (:text \"|{谁}\") (:cards $ {} $ |card $ {} (:id |card) (:text \"|小猫 🌸\") (:author-id |u) (:time 10)))) (:game $ {} $ :template-id |t)"
+                raw-edn $ match (edn:parse raw-str)
                   (:ok v) v
                   (:err msg) (raise msg)
                 db $ decode-database raw-edn
@@ -1276,8 +1265,7 @@
               assert= true $ try
                 do
                   match
-                    edn:parse $ format-cirru-edn $ assoc raw :game
-                      {} (:template-id |t) (:unexpected |must-reject)
+                    edn:parse "|{} (:sessions $ {}) (:users $ {}) (:messages $ {}) (:templates $ {}) (:game $ {} (:template-id |t) (:unexpected |must-reject))"
                     (:ok edn-v) (decode-database edn-v)
                     (:err msg) (raise msg)
                   , false
@@ -1373,7 +1361,7 @@
               assert=
                 Op :states ([] :chat |child 0)
                   {} $ :draft |hello
-                decode-op $ :: :states ([] :chat |child 0)
+                decode-op $ Op :states ([] :chat |child 0)
                   {} $ :draft |hello
             :tags $ #{} :migration :unit
         'decode-store $ %{} 'CodeEntry (:doc |)
