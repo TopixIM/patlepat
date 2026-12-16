@@ -124,7 +124,12 @@
           :schema $ quote $ Fn (-> respo.dom/DomElement)
         'on-server-data $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-server-data (data)
-            try
+            let
+                reject! $ fn (error)
+                  hint-fn $ Fn String (-> Unit) (:features :io :js-ffi :state)
+                  host/console-error! $ str |Rejected-server-patch: error
+                  hud-notify! |error error
+                  , &unit
               match data
                 (:list items)
                   if
@@ -148,14 +153,11 @@
                                   reset! *store $ Some decoded
                                   render-app!
                               (:err error)
-                                raise $ twig-patch-error-message error
-                          (:err msg) (raise msg)
-                      _ $ raise |Expected-patch-changes-list
-                    raise |Unsupported-server-message
-                _ $ raise |Expected-server-message-list
-              fn (error)
-                host/console-error! $ str |Rejected-server-patch: error
-                hud-notify! |error error
+                                reject! $ twig-patch-error-message error
+                          (:err msg) (reject! msg)
+                      _ $ reject! |Expected-patch-changes-list
+                    reject! |Unsupported-server-message
+                _ $ reject! |Expected-server-message-list
             , &unit
           :examples $ []
           :schema $ quote $ Fn EdnValue (-> Unit) (:features :io :js-ffi :state)
@@ -2007,7 +2009,7 @@
           :code $ quote $ defn get-backup-path! ()
             let
                 now $ calcit.std.date/extract-time $ get-time!
-              join-path calcit-dirname |backups
+              join-path $ [] calcit-dirname |backups
                 str $ .unwrap $ get now :month
                 str
                   .unwrap $ get now :day
@@ -2096,15 +2098,16 @@
                   (:connect sid)
                     dispatch! (schema/Op :session/connect) sid
                   (:message sid content)
-                    try
-                      dispatch! (parse-op content) sid
-                      fn (_error) (eprintln |Rejected-client-operation sid) &unit
+                    match (try-parse-cirru-edn-as content app.schema/WireOp)
+                      (:ok wire-op)
+                        dispatch! (schema/wire-op->op wire-op) sid
+                      (:err _error) (eprintln |Rejected-client-operation sid)
                   (:disconnect sid)
                     do (swap! *client-caches dissoc sid)
                       dispatch! (schema/Op :session/disconnect) sid
                   (:blob sid payload) (eprintln |Unsupported-binary-message sid)
                 , &unit
-              .unwrap-or (get-env |PATLEPAT_BIND_ADDRESS) |0.0.0.0
+              Some $ .unwrap-or (get-env |PATLEPAT_BIND_ADDRESS) |0.0.0.0
           :examples $ []
           :schema $ quote $ Fn Number (-> FfiTask) (:features :io :state)
         'storage-file $ %{} 'CodeEntry (:doc |)
