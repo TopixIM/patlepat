@@ -1361,7 +1361,7 @@
               assert=
                 Op :states ([] :chat |child 0)
                   {} $ :draft |hello
-                decode-op $ :: :states ([] :chat |child 0)
+                decode-op $ Op :states ([] :chat |child 0)
                   {} $ :draft |hello
             :tags $ #{} :migration :unit
         'decode-store $ %{} 'CodeEntry (:doc |)
