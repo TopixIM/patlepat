@@ -1243,22 +1243,8 @@
           :schema $ quote $ Fn EdnValue (-> Db)
           :tests $ [] $ %{} 'TestEntry (:name |legacy-game-archive-and-nominal-roundtrip)
             :code $ quote $ let
-                raw $ {}
-                  :sessions $ {}
-                  :users $ {} $ |u
-                    {} (:id |u) (:name |Ada) (:password |synthetic-hash) (:nickname nil) (:avatar nil)
-                  :messages $ {} $ |m
-                    {} (:id |m) (:text "|已有结果。") (:type :quote) (:time 11)
-                  :templates $ {} $ |t
-                    {} (:id |t) (:text "|{谁}。")
-                      :pieces $ [] | "|。"
-                      :slots $ {} $ |t-0
-                        {} (:id |t-0) (:order 0) (:text "|{谁}")
-                          :cards $ {} $ |card
-                            {} (:id |card) (:text "|小猫 🌸") (:author-id |u) (:time 10)
-                  :game $ {} $ :template-id |t
-                raw-edn $ match
-                  edn:parse $ format-cirru-edn raw
+                raw-str "|{} (:sessions $ {}) (:users $ {} $ |u $ {} (:id |u) (:name |Ada) (:password |synthetic-hash) (:nickname nil) (:avatar nil)) (:messages $ {} $ |m $ {} (:id |m) (:text \"|已有结果。\") (:type :quote) (:time 11)) (:templates $ {} $ |t $ {} (:id |t) (:text \"|{谁}。\") (:pieces $ [] | \"|。\") (:slots $ {} $ |t-0 $ {} (:id |t-0) (:order 0) (:text \"|{谁}\") (:cards $ {} $ |card $ {} (:id |card) (:text \"|小猫 🌸\") (:author-id |u) (:time 10)))) (:game $ {} $ :template-id |t)"
+                raw-edn $ match (edn:parse raw-str)
                   (:ok v) v
                   (:err msg) (raise msg)
                 db $ decode-database raw-edn
@@ -1279,8 +1265,7 @@
               assert= true $ try
                 do
                   match
-                    edn:parse $ format-cirru-edn $ assoc raw :game
-                      {} (:template-id |t) (:unexpected |must-reject)
+                    edn:parse "|{} (:sessions $ {}) (:users $ {}) (:messages $ {}) (:templates $ {}) (:game $ {} (:template-id |t) (:unexpected |must-reject))"
                     (:ok edn-v) (decode-database edn-v)
                     (:err msg) (raise msg)
                   , false
