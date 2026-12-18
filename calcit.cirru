@@ -126,7 +126,7 @@
           :code $ quote $ defn on-server-data (data)
             let
                 reject! $ fn (error)
-                  hint-fn $ Fn String (-> Unit) (:features :io :js-ffi :state)
+                  fn-type $ Fn String (-> Unit) (:features :io :js-ffi :state)
                   host/console-error! $ str |Rejected-server-patch: error
                   hud-notify! |error error
                   , &unit
@@ -173,11 +173,11 @@
           :code $ quote $ defn render-app! ()
             render-with! (mount-target)
               fn () $ comp-container @*states @*drafts @*store $ fn (edit)
-                hint-fn $ Fn schema/DraftOp (-> Unit) (:features :io :state)
+                fn-type $ Fn schema/DraftOp (-> Unit) (:features :io :state)
                 dispatch-draft! edit
                 render-app!
               fn (raw)
-                hint-fn $ Fn schema/Op (-> Unit) (:features :io :state)
+                fn-type $ Fn schema/Op (-> Unit) (:features :io :state)
                 dispatch! $ schema/decode-op raw
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
@@ -247,7 +247,7 @@
                             :color $ hsl 0 0 30
                           {}
                       :on-click $ fn (e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn schema/Op $ -> Unit
                           -> Unit
                         d! $ schema/Op :router/change $ assoc schema/router :name (:name info)
@@ -294,7 +294,7 @@
                   map-list-kv $ fn (id message) message
                   .sort-by $ fn (message) (:time message)
                 send-message $ fn (d!)
-                  hint-fn $ Fn
+                  fn-type $ Fn
                     Fn schema/Op $ -> Unit
                     -> Unit
                   on-draft $ schema/DraftOp :chat $ assoc state :draft |
@@ -312,7 +312,7 @@
                     :style $ merge ui/link $ {} (:position :absolute) (:top 8) (:right 12)
                     :inner-text "|清空"
                     :on-click $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op $ -> Unit
                         -> Unit
                       d! $ schema/Op :message/clear
@@ -347,12 +347,12 @@
                     :placeholder "|text message..."
                     :value $ :draft state
                     :on-input $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op $ -> Unit
                         -> Unit
                       on-draft $ schema/DraftOp :chat $ assoc state :draft (event-value e)
                     :on-keydown $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op $ -> Unit
                         -> Unit
                       when
@@ -363,7 +363,7 @@
                   space-x 8
                   a $ {} (:style ui/link) (:inner-text "|发送")
                     :on-click $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op $ -> Unit
                         -> Unit
                       send-message d!
@@ -406,7 +406,7 @@
                     if (:blotted? message) None $ Some $ span
                       {} (:class-name |invisible-link)
                         :on-click $ fn (e d!)
-                          hint-fn $ Fn respo.schema/RespoEvent
+                          fn-type $ Fn respo.schema/RespoEvent
                             Fn schema/Op $ -> Unit
                             -> Unit
                           d! $ schema/Op :message/blot-out $ :id message
@@ -479,7 +479,7 @@
                       (:some user)
                         let
                             render-body $ fn (selected-tab)
-                              hint-fn $ Fn Tag $ -> respo.schema/Element
+                              fn-type $ Fn Tag $ -> respo.schema/Element
                               div
                                 {} $ :style $ merge ui/expand ui/row
                                 comp-workspace (>> states :workspace) selected-tab (:templates current) (:game current) user
@@ -511,7 +511,7 @@
                             :text $ :text message
                       {}
                       fn (info d!)
-                        hint-fn $ Fn (Map Tag respo-message.schema/MessageField)
+                        fn-type $ Fn (Map Tag respo-message.schema/MessageField)
                           Fn schema/Op $ -> Unit
                           -> Unit
                         d! $ schema/Op :session/remove-message $ decode-map-as
@@ -543,7 +543,7 @@
                 {}
                   :style $ {} (:cursor :pointer) (:line-height |32px)
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn schema/Op $ -> Unit
                       -> Unit
                     d! $ schema/Op :effect/connect
@@ -590,7 +590,7 @@
                       :value $ :username state
                       :style ui/input
                       :on-input $ fn (e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn schema/Op $ -> Unit
                           -> Unit
                         on-draft $ schema/DraftOp :login $ assoc state :username (event-value e)
@@ -600,7 +600,7 @@
                       :value $ :password state
                       :style ui/input
                       :on-input $ fn (e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn schema/Op $ -> Unit
                           -> Unit
                         on-draft $ schema/DraftOp :login $ assoc state :password (event-value e)
@@ -622,9 +622,6 @@
         'on-submit $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-submit (username password signup?)
             fn (event dispatch!)
-              hint-fn $ Fn respo.schema/RespoEvent
-                Fn schema/Op $ -> Unit
-                -> Unit
               dispatch! $ let
                   credentials $ assert-type ([] username password) (Tuple String String)
                 if signup? (schema/Op :user/sign-up credentials) (schema/Op :user/log-in credentials)
@@ -657,7 +654,7 @@
               div
                 {}
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn schema/Op $ -> Unit
                       -> Unit
                     d! $ schema/Op :router/change $ assoc schema/router :name :home
@@ -667,7 +664,7 @@
                 {}
                   :style $ {} $ :cursor |pointer
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn schema/Op $ -> Unit
                       -> Unit
                     d! $ schema/Op :router/change $ assoc schema/router :name :profile
@@ -715,7 +712,7 @@
                   {}
                     :style $ merge ui/button
                     :on-click $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op $ -> Unit
                         -> Unit
                       browser/location-replace! $ str
@@ -727,7 +724,7 @@
                   {}
                     :style $ merge ui/button $ {} (:color :red) (:border-color :red)
                     :on-click $ fn (e dispatch!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op $ -> Unit
                         -> Unit
                       dispatch! $ schema/Op :user/log-out
@@ -791,11 +788,11 @@
                   span $ {}
                   a $ {} (:inner-text "|添加模板") (:style ui/link)
                     :on-click $ fn (_e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op $ -> Unit
                         -> Unit
                       .show template-editor d! $ fn (text)
-                        hint-fn $ Fn String $ -> Unit
+                        fn-type $ Fn String $ -> Unit
                         d! $ schema/Op :template/create text
                       , &unit
                 list->
@@ -822,14 +819,14 @@
                         if selected? None $ Some $ div ({})
                           a $ {} (:style ui/link) (:inner-text "|使用该模板")
                             :on-click $ fn (e d!)
-                              hint-fn $ Fn respo.schema/RespoEvent
+                              fn-type $ Fn respo.schema/RespoEvent
                                 Fn schema/Op $ -> Unit
                                 -> Unit
                               d! $ schema/Op :template/choose $ :id template
                           space-x 8
                           a $ {} (:style ui/link) (:inner-text "|删除")
                             :on-click $ fn (e d!)
-                              hint-fn $ Fn respo.schema/RespoEvent
+                              fn-type $ Fn respo.schema/RespoEvent
                                 Fn schema/Op $ -> Unit
                                 -> Unit
                               .show remove-plugin d! $ fn () $ d!
@@ -873,7 +870,7 @@
                       :cursor :pointer
                       :font-size 12
                     fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
@@ -905,11 +902,11 @@
                   space-x 8
                   a $ {} (:style ui/link) (:inner-text "|增加卡片")
                     :on-click $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op $ -> Unit
                         -> Unit
                       .show create-plugin d! $ fn (text)
-                        hint-fn $ Fn String $ -> Unit
+                        fn-type $ Fn String $ -> Unit
                         when-not (blank? text)
                           d! $ schema/Op :template/add-card $ schema/AddCard :template-id template-id :text text :slot-id (:id slot)
                         , &unit
@@ -966,7 +963,7 @@
                                   :background-color $ hsl 200 90 60
                                 :inner-text "|拼接句子"
                                 :on-click $ fn (e d!)
-                                  hint-fn $ Fn respo.schema/RespoEvent
+                                  fn-type $ Fn respo.schema/RespoEvent
                                     Fn schema/Op $ -> Unit
                                     -> Unit
                                   d! $ schema/Op :message/show-result
@@ -2036,9 +2033,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'on-exit! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-exit! ()
-            .fold @*tasks &unit $ fn (acc task)
-              hint-fn $ Fn Unit FfiTask $ -> Unit
-              .cancel! task
+            .fold @*tasks &unit $ fn (acc task) (.cancel! task)
             reset! *tasks $ []
             persist-db!
             quit! 0
@@ -2380,7 +2375,7 @@
             %{} 'TestEntry (:name |chat-clear-keeps-five-recent-and-blot-state)
               :code $ quote $ let
                   filled $ .fold (range 1 8) schema/database $ fn (db n)
-                    hint-fn $ Fn schema/Db Number $ -> schema/Db
+                    fn-type $ Fn schema/Db Number $ -> schema/Db
                     updater db
                       schema/Op :message/create $ str |text- n
                       , 7 (str |m n) n
@@ -2422,7 +2417,7 @@
                       :time $ .unwrap $ get messages a
                 retained $ .fold (take ordered 5) ({})
                   fn (acc id)
-                    hint-fn $ Fn (Map String schema/Message) String $ -> (Map String schema/Message)
+                    fn-type $ Fn (Map String schema/Message) String $ -> (Map String schema/Message)
                     assoc acc id $ .unwrap $ get messages id
               record-operation (assoc db :messages retained) sid op-id op-time "|清除了消息"
           :examples $ []
@@ -2634,7 +2629,7 @@
                     schema/Slot :id (str op-id |- idx) :order idx :text text :cards $ {}
               schema/Template :id op-id :text text :pieces (re-split text slot-pattern) :slots $ .fold slots ({})
                 fn (acc slot)
-                  hint-fn $ Fn (Map String schema/Slot) schema/Slot $ -> (Map String schema/Slot)
+                  fn-type $ Fn (Map String schema/Slot) schema/Slot $ -> (Map String schema/Slot)
                   assoc acc (:id slot) slot
           :examples $ []
           :schema $ quote $ Fn String String (-> schema/Template)
