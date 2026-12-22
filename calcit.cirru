@@ -2186,7 +2186,7 @@
                         if logged-in? (:templates db) ({})
                         , :game $ if logged-in? (:game db) (schema/Game :template-id None)
           :examples $ []
-          :schema $ quote $ Fn schema/Db schema/Session Number (-> schema/Store)
+          :schema $ quote $ Fn schema/Db schema/Session Number (-> schema/Store) (:features :io)
           :tests $ [] $ %{} 'TestEntry
             :name |typed-public-users-message-authors-and-guest-view
             :code $ quote $ let
