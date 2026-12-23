@@ -934,10 +934,11 @@
           :schema $ quote $ Fn States Tag (Map String schema/Template) schema/Game schema/UserView (-> respo.schema/Component) (:generics States) (:features :io :state)
         'mask-card-text $ %{} 'CodeEntry
           :code $ quote $ defn mask-card-text (text)
-            decode-map-as
-              .!replace text (calcit.js/new js/RegExp |. |g) |*
-              , 'String
-          :schema $ quote $ Fn String (-> String) (:features :js-ffi)
+            -> text (.split "|\n")
+              .map $ fn (line)
+                .repeat |* $ .len line
+              .join-string "|\n"
+          :schema $ quote $ Fn String (-> String)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns app.comp.workspace $ :require (app.schema :as schema)
           respo-ui.core :refer $ hsl
@@ -1189,47 +1190,8 @@
                 fn (error) true
             :tags $ #{} :migration :unit
         'decode-op $ %{} 'CodeEntry
-          :code $ quote $ defn decode-op (raw)
-            if (enum? raw)
-              match raw
-                (:session/connect) (Op :session/connect)
-                (:session/disconnect) (Op :session/disconnect)
-                (:session/remove-message payload)
-                  Op :session/remove-message $ decode-map-as payload 'String
-                (:user/log-in payload)
-                  Op :user/log-in $ decode-credentials payload
-                (:user/sign-up payload)
-                  Op :user/sign-up $ decode-credentials payload
-                (:user/log-out) (Op :user/log-out)
-                (:router/change payload)
-                  Op :router/change $ decode-map-as payload 'app.schema/Router
-                (:message/create payload)
-                  Op :message/create $ decode-map-as payload 'String
-                (:message/clear) (Op :message/clear)
-                (:message/blot-out payload)
-                  Op :message/blot-out $ decode-map-as payload 'String
-                (:message/show-result) (Op :message/show-result)
-                (:template/create payload)
-                  Op :template/create $ decode-map-as payload 'String
-                (:template/remove payload)
-                  Op :template/remove $ decode-map-as payload 'String
-                (:template/choose payload)
-                  Op :template/choose $ decode-map-as payload 'String
-                (:template/add-card payload)
-                  Op :template/add-card $ decode-map-as payload 'app.schema/AddCard
-                (:template/remove-card payload)
-                  Op :template/remove-card $ decode-map-as payload 'app.schema/RemoveCard
-                (:states cursor state)
-                  Op :states
-                    decode-map-as cursor $ List app.schema/StateKey
-                    respo.schema/state-value state
-                (:effect/connect) (Op :effect/connect)
-                (:reel/reset) (Op :reel/reset)
-                (:reel/merge) (Op :reel/merge)
-                (:effect/persist) (Op :effect/persist)
-                _ $ raise "|Unsupported operation"
-              raise "|Expected operation enum"
-          :schema $ quote $ Fn Input (-> Op) (:generics Input) (:open :decode)
+          :code $ quote $ defn decode-op (raw) raw
+          :schema $ quote $ Fn Op (-> Op)
           :tests $ [] $ %{} 'TestEntry (:name |nominal-operation-wire-roundtrip)
             :code $ quote $ do
               assert=
