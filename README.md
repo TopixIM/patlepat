@@ -3,6 +3,8 @@ Patlepat
 ------
 
 > tiny game.
+>
+> Source viewer: https://repo.calcit-lang.org/calcit-viewer/?repo=TopixIM/patlepat
 
 ## 升级与部署
 
