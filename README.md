@@ -4,7 +4,7 @@ Patlepat
 
 > tiny game.
 >
-> Source viewer: https://repo.calcit-lang.org/calcit-viewer/?repo=TopixIM/patlepat
+> Source viewer: <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=TopixIM/patlepat" target="_blank" rel="noopener noreferrer">https://repo.calcit-lang.org/calcit-viewer/?repo=TopixIM/patlepat</a>
 
 ## 升级与部署
 
