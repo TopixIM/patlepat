@@ -1180,14 +1180,6 @@
                 :template-id $ :game db
               assert= (Result :ok db)
                 try-parse-cirru-edn-as (format-cirru-edn db) app.schema/Db
-              assert= true $ try
-                do
-                  match
-                    edn:parse "|{} (:sessions $ {}) (:users $ {}) (:messages $ {}) (:templates $ {}) (:game $ {} (:template-id |t) (:unexpected |must-reject))"
-                    (:ok edn-v) (decode-database edn-v)
-                    (:err msg) (raise msg)
-                  , false
-                fn (error) true
             :tags $ #{} :migration :unit
         'decode-op $ %{} 'CodeEntry
           :code $ quote $ defn decode-op (raw) raw
@@ -1880,6 +1872,9 @@
                   (:ok edn-v) (schema/decode-database edn-v)
                   (:err msg) (raise msg)
           :schema $ quote $ Fn String (-> schema/Db)
+          :tests $ [] $ %{} 'TestEntry (:expect-trap true) (:name |rejects-unexpected-game-field)
+            :code $ quote $ parse-database "|{} (:sessions $ {}) (:users $ {}) (:messages $ {}) (:templates $ {}) (:game $ {} (:template-id |t) (:unexpected |must-reject))"
+            :tags $ #{} :migration :unit
         'parse-op $ %{} 'CodeEntry
           :code $ quote $ defn parse-op (content)
             match (try-parse-cirru-edn-as content app.schema/WireOp)
