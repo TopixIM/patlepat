@@ -1,7 +1,4 @@
 {
-  "dependencies": {
-    "@calcit/procs": "0.78.0"
-  },
   "scripts": {
     "compile-page": "calcit calcit.cirru js",
     "build": "yarn compile-page && vite build",
