@@ -156,10 +156,12 @@
         'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-with! (mount-target)
-              fn () $ comp-container @*states @*drafts @*store $ fn (edit)
-                fn-type $ Fn schema/DraftOp (-> Unit) (:features :io :state)
-                dispatch-draft! edit
-                render-app!
+              fn () $ comp-container
+                bind-states-value-op @*states $ fn (cursor state) (schema/Op :states cursor state)
+                , @*drafts @*store $ fn (edit)
+                  fn-type $ Fn schema/DraftOp (-> Unit) (:features :io :state)
+                  dispatch-draft! edit
+                  render-app!
               fn (raw)
                 fn-type $ Fn schema/Op (-> Unit) (:features :io :state)
                 dispatch! $ schema/decode-op raw
@@ -192,6 +194,7 @@
           js-ffi.shared :as host
           |bottom-tip :default hud!
           |./calcit.build-errors :default client-errors
+          respo.hooks :refer $ bind-states-value-op
     'app.comp $ %{} 'FileEntry
       :defs $ {}
         'InputEvent $ %{} 'CodeEntry
@@ -734,12 +737,10 @@
         'comp-templates $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-templates (states templates selected)
             let
-                template-editor $ use-prompt-with (>> states :editor)
+                template-editor $ use-prompt (>> states :editor)
                   {} $ :text "|编辑模板, 用 {什么} 来插入填空位置"
-                  fn (cursor state) (schema/Op :states cursor state)
-                remove-plugin $ use-confirm-with (>> states :remove)
+                remove-plugin $ use-confirm (>> states :remove)
                   {} $ :text "|确认真的要删除模板吗"
-                  fn (cursor state) (schema/Op :states cursor state)
               div
                 {} $ :style $ merge ui/expand ui/column
                 div
@@ -793,8 +794,8 @@
                 if (empty? templates)
                   Some $ comp-placeholder "|No tempaltes"
                   , None
-                .render template-editor
-                .render remove-plugin
+                .ui template-editor
+                .ui remove-plugin
           :schema $ quote $ Fn States (Map String schema/Template) (Option String) (-> respo.schema/Component) (:generics States) (:features :io :state)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns app.comp.templates $ :require (app.schema :as schema)
@@ -804,7 +805,7 @@
           respo.core :refer $ defcomp list-> >> <> span div a
           app.config :as config
           app.comp :refer $ comp-placeholder
-          respo-alerts.core :refer $ use-prompt-with use-confirm-with
+          respo-alerts.core :refer $ use-prompt use-confirm
     'app.comp.workspace $ %{} 'FileEntry
       :defs $ {}
         'comp-card $ %{} 'CodeEntry
@@ -844,9 +845,8 @@
         'comp-slot $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-slot (states slot template-id user-id)
             let
-                create-plugin $ use-prompt-with (>> states :create)
+                create-plugin $ use-prompt (>> states :create)
                   {} (:text "|Add card") (:button-text "|Add it")
-                  fn (cursor state) (schema/Op :states cursor state)
               div
                 {} $ :style $ merge ui/expand ui/column
                   {}
@@ -879,7 +879,7 @@
                   empty? $ :cards slot
                   Some $ comp-placeholder "|没有卡片"
                   , None
-                .render create-plugin
+                .ui create-plugin
           :schema $ quote $ Fn States schema/Slot String String (-> respo.schema/Component) (:generics States) (:features :io :state)
         'comp-workspace $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-workspace (states selected-tab templates game user)
@@ -949,7 +949,7 @@
           app.comp.templates :refer $ comp-templates comp-template-preview
           app.comp :refer $ comp-tabs comp-placeholder
           feather.core :refer $ comp-icon
-          respo-alerts.core :refer $ use-prompt-with
+          respo-alerts.core :refer $ use-prompt
     'app.config $ %{} 'FileEntry
       :defs $ {}
         'dev? $ %{} 'CodeEntry
